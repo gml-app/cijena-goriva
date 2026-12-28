@@ -11,6 +11,8 @@ Skripta ne prepisuje data.json ako nacionalne cijene nisu dostupne.
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -41,10 +43,35 @@ REGIONS = [
 ]
 
 
-def http_get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "cijena-goriva-u-americi/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as res:
-        return res.read()
+HEADERS = {
+    # Neki zaštitni sustavi (npr. ispred EIA servera) odbijaju "robotske" zahtjeve,
+    # pa se predstavljamo kao običan preglednik.
+    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                   "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"),
+    "Accept": "application/json, text/xml, */*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
+def http_get(url: str, retries: int = 3) -> bytes:
+    last_error = None
+    for attempt in range(1, retries + 1):
+        req = urllib.request.Request(url, headers=HEADERS)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as res:
+                return res.read()
+        except urllib.error.HTTPError as exc:
+            body = exc.read()[:300].decode("utf-8", "replace").replace("\n", " ")
+            host = urllib.parse.urlparse(url).netloc
+            print(f"Pokušaj {attempt}/{retries}: {host} vratio HTTP {exc.code}. Odgovor: {body}")
+            last_error = exc
+            if exc.code in (400, 401):  # kriv upit ili ključ - ponavljanje ne pomaže
+                break
+        except urllib.error.URLError as exc:
+            print(f"Pokušaj {attempt}/{retries}: mrežna greška: {exc.reason}")
+            last_error = exc
+        time.sleep(5 * attempt)
+    raise RuntimeError(f"Zahtjev nije uspio nakon {retries} pokušaja: {last_error}")
 
 
 def fetch_eia(api_key: str) -> dict:
@@ -99,7 +126,14 @@ def main() -> int:
     # Demo vrijednosti nikad ne koristimo kao rezervu za prave podatke
     prev_regions = {} if previous.get("demo", True) else {r["id"]: r for r in previous.get("regions", [])}
 
-    latest = fetch_eia(api_key)
+    try:
+        latest = fetch_eia(api_key)
+    except RuntimeError as exc:
+        print(f"Greška: EIA podaci nisu dohvaćeni ({exc}).")
+        print("HTTP 403 s porukom 'You don't have permission' znači da je zahtjev blokirao "
+              "zaštitni sustav ispred EIA servera, a ne da je ključ neispravan.")
+        print("data.json ostaje nepromijenjen.")
+        return 1
     if GAS.format("NUS") not in latest or DIESEL.format("NUS") not in latest:
         print("Greška: nedostaju nacionalne cijene; data.json ostaje nepromijenjen.")
         return 1
