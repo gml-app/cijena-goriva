@@ -1,0 +1,91 @@
+{
+  "demo": true,
+  "updated": null,
+  "eiaWeek": null,
+  "fx": {
+    "eurUsd": 1.0929,
+    "usdToEur": 0.915,
+    "date": null
+  },
+  "source": "Demo podaci — zamijenit će ih prvo pokretanje GitHub Actions",
+  "regions": [
+    {
+      "id": "us",
+      "name": "Nacionalni prosjek",
+      "gas": 3.39,
+      "diesel": 3.89,
+      "week": null
+    },
+    {
+      "id": "ca",
+      "name": "Kalifornija",
+      "gas": 4.79,
+      "diesel": 5.39,
+      "week": null
+    },
+    {
+      "id": "co",
+      "name": "Colorado",
+      "gas": 3.09,
+      "diesel": 3.69,
+      "week": null,
+      "dieselRegion": "Rocky Mountain"
+    },
+    {
+      "id": "fl",
+      "name": "Florida",
+      "gas": 3.19,
+      "diesel": 3.79,
+      "week": null,
+      "dieselRegion": "Lower Atlantic"
+    },
+    {
+      "id": "ma",
+      "name": "Massachusetts",
+      "gas": 3.29,
+      "diesel": 4.09,
+      "week": null,
+      "dieselRegion": "New England"
+    },
+    {
+      "id": "mn",
+      "name": "Minnesota",
+      "gas": 3.05,
+      "diesel": 3.69,
+      "week": null,
+      "dieselRegion": "Midwest"
+    },
+    {
+      "id": "ny",
+      "name": "New York",
+      "gas": 3.39,
+      "diesel": 4.19,
+      "week": null,
+      "dieselRegion": "Central Atlantic"
+    },
+    {
+      "id": "oh",
+      "name": "Ohio",
+      "gas": 3.05,
+      "diesel": 3.69,
+      "week": null,
+      "dieselRegion": "Midwest"
+    },
+    {
+      "id": "tx",
+      "name": "Teksas",
+      "gas": 2.89,
+      "diesel": 3.49,
+      "week": null,
+      "dieselRegion": "Gulf Coast"
+    },
+    {
+      "id": "wa",
+      "name": "Washington",
+      "gas": 4.19,
+      "diesel": 4.29,
+      "week": null,
+      "dieselRegion": "West Coast bez Kalifornije"
+    }
+  ]
+}
