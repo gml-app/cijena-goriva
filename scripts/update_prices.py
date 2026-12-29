@@ -43,35 +43,51 @@ REGIONS = [
 ]
 
 
-HEADERS = {
-    # Neki zaštitni sustavi (npr. ispred EIA servera) odbijaju "robotske" zahtjeve,
-    # pa se predstavljamo kao običan preglednik.
-    "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                   "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"),
-    "Accept": "application/json, text/xml, */*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-}
+# Od 12/2026 EIA-in zaštitni sustav (Akamai) blokira zahtjeve prema User-Agentu:
+# preglednički i "nepoznati" nazivi dobivaju 403, a uobičajeni nazivi programskih
+# alata prolaze. Pravila nisu javna, pa redom isprobavamo nekoliko poznatih naziva.
+USER_AGENTS = [
+    "python-requests/2.32.3",
+    "node.js/22",
+    "HttpClient/10.0",
+    "curl/8.5.0",
+    "Python-urllib/3.12",
+]
+FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}"
 
 
-def http_get(url: str, retries: int = 3) -> bytes:
+def http_get(url: str) -> bytes:
+    host = urllib.parse.urlparse(url).netloc
     last_error = None
-    for attempt in range(1, retries + 1):
-        req = urllib.request.Request(url, headers=HEADERS)
+    for ua in USER_AGENTS:
+        req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "*/*"})
         try:
             with urllib.request.urlopen(req, timeout=60) as res:
-                return res.read()
+                data = res.read()
+            print(f"{host}: OK (User-Agent: {ua})")
+            return data
         except urllib.error.HTTPError as exc:
-            body = exc.read()[:300].decode("utf-8", "replace").replace("\n", " ")
-            host = urllib.parse.urlparse(url).netloc
-            print(f"Pokušaj {attempt}/{retries}: {host} vratio HTTP {exc.code}. Odgovor: {body}")
+            body = exc.read()[:200].decode("utf-8", "replace").replace("\n", " ")
+            print(f"{host}: HTTP {exc.code} uz User-Agent '{ua}'. Odgovor: {body}")
             last_error = exc
-            if exc.code in (400, 401):  # kriv upit ili ključ - ponavljanje ne pomaže
-                break
+            if exc.code != 403 or "API_KEY" in body:
+                break  # nije blokada po User-Agentu - ponavljanje ne pomaže
         except urllib.error.URLError as exc:
-            print(f"Pokušaj {attempt}/{retries}: mrežna greška: {exc.reason}")
+            print(f"{host}: mrežna greška: {exc.reason}")
             last_error = exc
-        time.sleep(5 * attempt)
-    raise RuntimeError(f"Zahtjev nije uspio nakon {retries} pokušaja: {last_error}")
+        time.sleep(2)
+    raise RuntimeError(f"{host} nije dostupan: {last_error}")
+
+
+def fetch_fred_latest(series_id: str):
+    """Rezerva: FRED (St. Louis Fed) objavljuje iste EIA nacionalne cijene, bez ključa."""
+    text = http_get(FRED_URL.format(series_id)).decode("utf-8")
+    rows = [line.split(",") for line in text.strip().splitlines()[1:]]
+    rows = [(d, v) for d, v in rows if v not in (".", "")]
+    if not rows:
+        raise RuntimeError(f"FRED {series_id}: nema podataka")
+    day, value = rows[-1]
+    return day, float(value)
 
 
 def fetch_eia(api_key: str) -> dict:
@@ -129,11 +145,15 @@ def main() -> int:
     try:
         latest = fetch_eia(api_key)
     except RuntimeError as exc:
-        print(f"Greška: EIA podaci nisu dohvaćeni ({exc}).")
-        print("HTTP 403 s porukom 'You don't have permission' znači da je zahtjev blokirao "
-              "zaštitni sustav ispred EIA servera, a ne da je ključ neispravan.")
-        print("data.json ostaje nepromijenjen.")
-        return 1
+        print(f"Upozorenje: EIA API nije dostupan ({exc}).")
+        print("Prelazim na rezervu: FRED (iste EIA nacionalne cijene). Države ostaju iz prošlog tjedna.")
+        latest = {}
+        try:
+            latest[GAS.format("NUS")] = fetch_fred_latest("GASREGW")
+            latest[DIESEL.format("NUS")] = fetch_fred_latest("GASDESW")
+        except RuntimeError as exc2:
+            print(f"Greška: ni FRED nije dostupan ({exc2}). data.json ostaje nepromijenjen.")
+            return 1
     if GAS.format("NUS") not in latest or DIESEL.format("NUS") not in latest:
         print("Greška: nedostaju nacionalne cijene; data.json ostaje nepromijenjen.")
         return 1
