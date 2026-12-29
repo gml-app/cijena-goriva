@@ -1,90 +1,90 @@
 {
   "demo": false,
   "updated": "2026-12-29",
-  "eiaWeek": "2026-12-21",
+  "eiaWeek": "2026-12-28",
   "fx": {
-    "eurUsd": 1.0677,
-    "usdToEur": 0.936593,
-    "date": "2026-12-28"
+    "eurUsd": 1.0662,
+    "usdToEur": 0.93791,
+    "date": "2026-12-29"
   },
   "source": "U.S. Energy Information Administration (EIA); ECB referentni tečaj",
   "regions": [
     {
       "id": "us",
       "name": "Nacionalni prosjek",
-      "gas": 3.324,
-      "diesel": 4.786,
-      "week": "2026-12-21"
+      "gas": 3.318,
+      "diesel": 4.708,
+      "week": "2026-12-28"
     },
     {
       "id": "ca",
       "name": "Kalifornija",
-      "gas": 4.988,
-      "diesel": 6.293,
-      "week": "2026-12-21"
+      "gas": 4.986,
+      "diesel": 6.306,
+      "week": "2026-12-28"
     },
     {
       "id": "co",
       "name": "Colorado",
-      "gas": 2.861,
-      "diesel": 4.695,
-      "week": "2026-12-21",
+      "gas": 2.992,
+      "diesel": 4.537,
+      "week": "2026-12-28",
       "dieselRegion": "Rocky Mountain"
     },
     {
       "id": "fl",
       "name": "Florida",
-      "gas": 3.227,
-      "diesel": 4.718,
-      "week": "2026-12-21",
+      "gas": 3.242,
+      "diesel": 4.641,
+      "week": "2026-12-28",
       "dieselRegion": "Lower Atlantic"
     },
     {
       "id": "ma",
       "name": "Massachusetts",
       "gas": 3.269,
-      "diesel": 5.404,
-      "week": "2026-12-21",
+      "diesel": 5.373,
+      "week": "2026-12-28",
       "dieselRegion": "New England"
     },
     {
       "id": "mn",
       "name": "Minnesota",
-      "gas": 2.978,
-      "diesel": 4.603,
-      "week": "2026-12-21",
+      "gas": 2.988,
+      "diesel": 4.503,
+      "week": "2026-12-28",
       "dieselRegion": "Midwest"
     },
     {
       "id": "ny",
       "name": "New York",
-      "gas": 3.521,
-      "diesel": 5.469,
-      "week": "2026-12-21",
+      "gas": 3.457,
+      "diesel": 5.398,
+      "week": "2026-12-28",
       "dieselRegion": "Central Atlantic"
     },
     {
       "id": "oh",
       "name": "Ohio",
-      "gas": 2.622,
-      "diesel": 4.603,
-      "week": "2026-12-21",
+      "gas": 2.782,
+      "diesel": 4.503,
+      "week": "2026-12-28",
       "dieselRegion": "Midwest"
     },
     {
       "id": "tx",
       "name": "Teksas",
-      "gas": 2.887,
-      "diesel": 4.438,
-      "week": "2026-12-21",
+      "gas": 2.848,
+      "diesel": 4.379,
+      "week": "2026-12-28",
       "dieselRegion": "Gulf Coast"
     },
     {
       "id": "wa",
       "name": "Washington",
-      "gas": 4.06,
-      "diesel": 5.15,
-      "week": "2026-12-21",
+      "gas": 4.034,
+      "diesel": 5.055,
+      "week": "2026-12-28",
       "dieselRegion": "West Coast bez Kalifornije"
     }
   ]
