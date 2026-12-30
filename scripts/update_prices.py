@@ -59,7 +59,6 @@ REGIONS = [
 
 HEADERS = {
     "User-Agent": "CijenaGorivaAmerika/1.0 (+https://gorivouamerici.com/)",
-                   "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"),
     "Accept": "application/json, text/html, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, */*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
 }
