@@ -767,6 +767,7 @@
       gap: 12px;
       margin-bottom: 13px;
     }
+    .calc-region-field { grid-column: 1 / -1; }
     .calc-field {
       display: block;
       color: #596171;
@@ -932,6 +933,9 @@
         </div>
         <div class="calc-workspace">
           <div class="calc-fields">
+            <label class="calc-field calc-region-field" for="calcRegion">Područje za izračun
+              <span class="calc-control"><select id="calcRegion" aria-describedby="calcNote"><option value="us">Nacionalni prosjek SAD-a</option></select><span class="select-arrow" aria-hidden="true"></span></span>
+            </label>
             <label class="calc-field" for="tankLiters">Količina goriva
               <span class="calc-control"><input id="tankLiters" type="number" min="1" max="250" step="any" value="50" inputmode="decimal" aria-describedby="calcNote"><span class="calc-unit">L</span></span>
             </label>
@@ -1001,7 +1005,29 @@
     const list = el('regionList');
     let current = 'us';
 
-    function renderCalculator(region) {
+    function buildCalcRegions() {
+      const select = el('calcRegion');
+      const selected = select.value || 'us';
+      const national = REGIONS.find((region) => region.id === 'us');
+      const orderedRegions = national
+        ? [national, ...REGIONS.filter((region) => region.id !== 'us')]
+        : REGIONS;
+      select.innerHTML = '';
+      orderedRegions.forEach((region) => {
+        const option = document.createElement('option');
+        option.value = region.id;
+        option.textContent = region.id === 'us' ? 'Nacionalni prosjek SAD-a' : region.name;
+        select.appendChild(option);
+      });
+      select.value = REGIONS.some((region) => region.id === selected)
+        ? selected
+        : (national ? 'us' : (REGIONS[0] ? REGIONS[0].id : ''));
+    }
+
+    function renderCalculator() {
+      const selectedRegionId = el('calcRegion').value || 'us';
+      const region = REGIONS.find((item) => item.id === selectedRegionId) || REGIONS[0];
+      if (!region) return;
       const litersInput = el('tankLiters');
       const fuelType = el('calcFuelType').value;
       const liters = Number(litersInput.value);
@@ -1067,7 +1093,7 @@
       el('metaArea').textContent = isUS ? 'nacionalni prosjek SAD-a'
         : region.name + (region.dieselRegion ? ' (dizel: regionalni prosjek)' : '');
 
-      renderCalculator(region);
+      renderCalculator();
 
       list.querySelectorAll('.region-btn').forEach((btn) => {
         btn.setAttribute('aria-pressed', String(btn.dataset.id === region.id));
@@ -1112,6 +1138,7 @@
         REGIONS = data.regions;
         USD_TO_EUR = data.fx.usdToEur;
         IS_DEMO = Boolean(data.demo);
+        buildCalcRegions();
         buildList();
         render(REGIONS.some((r) => r.id === current) ? current : 'us');
         showMeta(data);
@@ -1123,15 +1150,11 @@
       }
     }
 
-    el('tankLiters').addEventListener('input', () => {
-      const region = REGIONS.find((r) => r.id === current) || REGIONS[0];
-      renderCalculator(region);
-    });
-    el('calcFuelType').addEventListener('change', () => {
-      const region = REGIONS.find((r) => r.id === current) || REGIONS[0];
-      renderCalculator(region);
-    });
+    el('tankLiters').addEventListener('input', renderCalculator);
+    el('calcFuelType').addEventListener('change', renderCalculator);
+    el('calcRegion').addEventListener('change', renderCalculator);
 
+    buildCalcRegions();
     buildList();
     render('us');
     load();
