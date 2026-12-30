@@ -546,6 +546,13 @@
       font-size: 10px;
       line-height: 1.6;
     }
+    .footer-sources {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
     .refresh {
       flex: 0 0 auto;
       text-decoration: none;
@@ -612,6 +619,7 @@
       .meta-item, .meta-item + .meta-item { padding: 16px 0; border-left: 0; }
       .meta-item + .meta-item { border-top: 1px solid var(--line); }
       .footer-note { align-items: flex-start; flex-direction: column; }
+      .footer-sources { justify-content: flex-start; }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -813,15 +821,59 @@
       font: 11px var(--mono);
       pointer-events: none;
     }
-    .calc-output {
+    .calc-results {
       display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 4px 14px;
-      min-height: 98px;
-      padding: 15px 18px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+    .calc-output {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 7px;
+      min-height: 147px;
+      padding: 13px 15px;
       color: #ffffff;
       background: var(--ink);
+      border-top: 3px solid var(--blue);
+    }
+    .calc-hr-output {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 7px;
+      min-height: 147px;
+      padding: 13px 15px;
+      color: var(--ink);
+      background: #fbfaf7;
+      border: 1px solid rgba(16, 16, 16, .16);
+      border-top: 3px solid var(--orange);
+    }
+    .calc-hr-output .calc-output-label { color: var(--orange); }
+    .calc-hr-total { display: flex; align-items: flex-start; gap: 4px; white-space: nowrap; }
+    .calc-hr-total > span { margin-top: 7px; color: var(--red); font: 17px var(--mono); }
+    .calc-hr-total strong { font-size: clamp(39px, 5.5vw, 54px); line-height: .95; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+    .calc-per-liter, .calc-hr-perliter { font: 10px var(--mono); line-height: 1.4; }
+    .calc-per-liter { color: rgba(255,255,255,.7); }
+    .calc-hr-perliter { color: #68707d; }
+    .calc-difference {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      color: #ffffff;
+      background: var(--blue);
+      font-family: var(--mono);
+      font-size: 11px;
+      line-height: 1.45;
+      text-align: center;
+    }
+    .calc-demo-note {
+      margin: 4px 0 0;
+      color: #68707d;
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.45;
     }
     .calc-output-label {
       color: rgba(255,255,255,.68);
@@ -875,8 +927,10 @@
       .calc-title { font-size: 31px; }
       .calc-fields { grid-template-columns: 1fr 1fr; gap: 9px; }
       .calc-control input, .calc-control select { height: 44px; padding-left: 10px; font-size: 14px; }
-      .calc-output { min-height: 89px; padding: 13px 14px; }
-      .calc-total strong { font-size: 46px; }
+      .calc-results { grid-template-columns: 1fr; gap: 8px; }
+      .calc-output, .calc-hr-output { min-height: 128px; padding: 13px 14px; }
+      .calc-total strong, .calc-hr-total strong { font-size: 46px; }
+      .calc-difference { margin-top: 8px; }
     }
 
 </style>
@@ -943,12 +997,22 @@
               <span class="calc-control"><select id="calcFuelType"><option value="gas">Benzin</option><option value="diesel">Dizel</option></select><span class="select-arrow" aria-hidden="true"></span></span>
             </label>
           </div>
-          <div class="calc-output" aria-live="polite" aria-atomic="true">
-            <span class="calc-output-label">Procijenjeni trošak</span>
-            <div class="calc-total"><span class="calc-currency">€</span><strong id="calcEuroTotal">40,97</strong></div>
-            <span class="calc-usd">u dolarima: <strong id="calcUsdTotal">$44,78</strong></span>
+          <div class="calc-results" aria-label="Procijenjeni trošak u SAD-u i Hrvatskoj">
+            <div class="calc-output" aria-live="polite" aria-atomic="true">
+              <span class="calc-output-label" id="calcUsLabel">SAD · NACIONALNI PROSJEK</span>
+              <div class="calc-total"><span class="calc-currency">€</span><strong id="calcEuroTotal">40,97</strong></div>
+              <span class="calc-usd">U dolarima: <strong id="calcUsdTotal">$44,78</strong></span>
+              <span class="calc-per-liter" id="calcUsPerLiter">€0,82 / L</span>
+            </div>
+            <div class="calc-hr-output" aria-live="polite" aria-atomic="true">
+              <span class="calc-output-label" id="calcHrLabel">HRVATSKA · DEMO</span>
+              <div class="calc-hr-total"><span>€</span><strong id="calcHrEuroTotal">75,00</strong></div>
+              <span class="calc-hr-perliter" id="calcHrPerLiter">Demo cijena: €1,50 / L</span>
+            </div>
           </div>
-          <p class="calc-note" id="calcNote">Procjena za 50 litara benzina prema prikazanoj prosječnoj cijeni.</p>
+          <p class="calc-difference" id="calcDifference" aria-live="polite">Za 50 litara benzina, punjenje bi u SAD-u bilo jeftinije za €34,03 (45,4% u odnosu na Hrvatsku).</p>
+          <p class="calc-note" id="calcNote">Procjena za 50 litara benzina prema prosječnoj cijeni.</p>
+          <p class="calc-demo-note" id="calcHrSourceNote">HR demo cijene: benzin €1,50/L · dizel €1,55/L. Nisu aktualni podaci.</p>
         </div>
       </section>
 
@@ -969,7 +1033,10 @@
 
       <div class="footer-note">
         <span id="dataNote">Učitavanje podataka…</span>
-        <a class="refresh" href="https://www.eia.gov/petroleum/gasdiesel/" target="_blank" rel="noopener">Izvor: EIA ↗</a>
+        <div class="footer-sources">
+          <a class="refresh" href="https://www.eia.gov/petroleum/gasdiesel/" target="_blank" rel="noopener">Izvor SAD: EIA ↗</a>
+          <a class="refresh" href="https://energy.ec.europa.eu/data-and-analysis/weekly-oil-bulletin_en" target="_blank" rel="noopener">Izvor HR: Europska komisija ↗</a>
+        </div>
       </div>
     </main>
   </div>
@@ -980,6 +1047,7 @@
     const LITERS_PER_GALLON = 3.785411784;
     let USD_TO_EUR = 0.915;
     let IS_DEMO = true;
+    let HR_PRICES = { eurosuper95: 1.50, diesel: 1.55, demo: true, week: null };
 
     let REGIONS = [
       { id: 'us', name: 'Nacionalni prosjek', gas: 3.39, diesel: 3.89 },
@@ -1037,12 +1105,23 @@
       const area = region.id === 'us' ? 'nacionalni prosjek SAD-a'
         : region.name + (fuelType === 'diesel' && region.dieselRegion ? ' · dizel: ' + region.dieselRegion : '');
       el('calcArea').textContent = area;
+      const usLabel = region.id === 'us' ? 'NACIONALNI PROSJEK' : region.name.toUpperCase();
+      el('calcUsLabel').textContent = 'SAD · ' + usLabel;
+      el('calcHrLabel').textContent = HR_PRICES.demo ? 'HRVATSKA · DEMO' : 'HRVATSKA · EU KOMISIJA';
+      el('calcHrSourceNote').textContent = HR_PRICES.demo
+        ? 'Demo cijene: benzin €1,50/L · dizel €1,55/L — nisu aktualni podaci.'
+        : 'Europska komisija · tjedan ' + hrDate(HR_PRICES.week) + ' · Eurosuper 95 + Eurodizel.';
       note.classList.remove('is-error');
       litersInput.removeAttribute('aria-invalid');
+      const clearComparison = (message) => {
+        ['calcEuroTotal', 'calcUsdTotal', 'calcUsPerLiter', 'calcHrEuroTotal', 'calcHrPerLiter'].forEach((id) => {
+          el(id).textContent = '–';
+        });
+        el('calcDifference').textContent = message;
+      };
 
       if (!litersInput.value || !Number.isFinite(liters) || liters < 1 || liters > 250) {
-        el('calcEuroTotal').textContent = '–';
-        el('calcUsdTotal').textContent = '–';
+        clearComparison('Unesi količinu od 1 do 250 litara.');
         note.textContent = 'Unesi količinu od 1 do 250 litara.';
         note.classList.add('is-error');
         litersInput.setAttribute('aria-invalid', 'true');
@@ -1051,15 +1130,23 @@
 
       const usdPerGallon = Number(region[fieldName]);
       if (!Number.isFinite(usdPerGallon) || !Number.isFinite(USD_TO_EUR) || USD_TO_EUR <= 0) {
-        el('calcEuroTotal').textContent = '–';
-        el('calcUsdTotal').textContent = '–';
-        note.textContent = 'Cijena za odabrano gorivo trenutno nije dostupna.';
+        clearComparison('Cijena za odabrano EIA područje trenutačno nije dostupna.');
+        note.textContent = 'Cijena za odabrano gorivo trenutačno nije dostupna.';
         note.classList.add('is-error');
         return;
       }
 
-      const euroTotal = liters * usdPerGallon / LITERS_PER_GALLON * USD_TO_EUR;
+      const usPricePerLiter = usdPerGallon / LITERS_PER_GALLON * USD_TO_EUR;
+      const euroTotal = liters * usPricePerLiter;
       const usdTotal = liters * usdPerGallon / LITERS_PER_GALLON;
+      const hrPricePerLiter = Number(fuelType === 'diesel' ? HR_PRICES.diesel : HR_PRICES.eurosuper95);
+      if (!Number.isFinite(hrPricePerLiter) || hrPricePerLiter <= 0) {
+        clearComparison('Hrvatska cijena za odabrano gorivo nije dostupna.');
+        note.textContent = 'Hrvatska cijena trenutačno nije dostupna.';
+        note.classList.add('is-error');
+        return;
+      }
+      const hrTotal = liters * hrPricePerLiter;
       const litersLabel = fmt(liters).replace(/,00$/, '');
       const wholeLiters = Math.floor(liters);
       const lastTwo = wholeLiters % 100;
@@ -1069,8 +1156,19 @@
         : lastDigit === 1 ? 'litra' : 'litre';
       el('calcEuroTotal').textContent = fmt(euroTotal);
       el('calcUsdTotal').textContent = '$' + fmt(usdTotal);
+      el('calcUsPerLiter').textContent = '€' + fmt(usPricePerLiter) + ' / L';
+      el('calcHrEuroTotal').textContent = fmt(hrTotal);
+      el('calcHrPerLiter').textContent = (HR_PRICES.demo ? 'Demo cijena: €' : 'Cijena: €') + fmt(hrPricePerLiter) + ' / L';
+      const savingsAmount = Math.abs(euroTotal - hrTotal);
+      const savingInUs = euroTotal < hrTotal;
+      const savingsPercent = savingsAmount / Math.max(euroTotal, hrTotal) * 100;
+      el('calcDifference').textContent = savingsAmount < 0.005
+        ? 'Za ' + litersLabel + ' ' + litersUnit + ' ' + fuelName + ', procijenjeni trošak je jednak u oba prikaza.'
+        : 'Za ' + litersLabel + ' ' + litersUnit + ' ' + fuelName + ', punjenje bi u '
+          + (savingInUs ? 'SAD-u' : 'Hrvatskoj') + ' bilo jeftinije za €' + fmt(savingsAmount)
+          + ' (' + savingsPercent.toFixed(1).replace('.', ',') + '% u odnosu na ' + (savingInUs ? 'Hrvatsku' : 'SAD') + ').';
       note.textContent = 'Procjena za ' + litersLabel + ' ' + litersUnit + ' ' + fuelName
-        + ' prema prikazanoj prosječnoj cijeni.';
+        + ' prema odabranoj EIA prosječnoj cijeni.';
     }
 
     function render(id) {
@@ -1138,6 +1236,12 @@
         REGIONS = data.regions;
         USD_TO_EUR = data.fx.usdToEur;
         IS_DEMO = Boolean(data.demo);
+        const hr = data.hr || {};
+        const hasHrPrices = Number.isFinite(hr.eurosuper95) && hr.eurosuper95 > 0
+          && Number.isFinite(hr.diesel) && hr.diesel > 0;
+        HR_PRICES = hasHrPrices
+          ? { eurosuper95: hr.eurosuper95, diesel: hr.diesel, demo: Boolean(hr.demo), week: hr.week || null }
+          : { eurosuper95: 1.50, diesel: 1.55, demo: true, week: null };
         buildCalcRegions();
         buildList();
         render(REGIONS.some((r) => r.id === current) ? current : 'us');
