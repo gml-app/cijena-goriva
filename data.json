@@ -1,18 +1,18 @@
 {
   "demo": false,
-  "updated": "2026-12-30",
+  "updated": "2027-01-01",
   "eiaWeek": "2026-12-28",
   "fx": {
-    "eurUsd": 1.0597,
-    "usdToEur": 0.943663,
-    "date": "2026-12-30"
+    "eurUsd": 1.0585,
+    "usdToEur": 0.944733,
+    "date": "2026-12-31"
   },
   "source": "U.S. EIA; European Commission Weekly Oil Bulletin; ECB referentni tečaj",
   "hr": {
     "eurosuper95": 1.60717,
     "diesel": 1.79525,
     "week": "2026-12-28",
-    "updated": "2026-12-30",
+    "updated": "2027-01-01",
     "demo": false,
     "source": "European Commission Weekly Oil Bulletin (prices with taxes)"
   },
